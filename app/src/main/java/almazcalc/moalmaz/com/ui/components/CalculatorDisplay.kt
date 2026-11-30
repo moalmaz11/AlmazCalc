@@ -109,7 +109,6 @@ fun CalculatorDisplay(
         state.isError -> state.finalResult
         state.justEvaluated && state.finalResult.isNotEmpty() -> state.finalResult
         state.liveResult.isNotEmpty() -> state.liveResult
-        state.expression.isBlank() -> "0"
         else -> ""  // unfinished expression: no result until it is complete
     }
 
