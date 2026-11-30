@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moalmaz.almazcalc.data.AppStrings
+import com.moalmaz.almazcalc.data.EngineErrorText
 import com.moalmaz.almazcalc.engine.MathEngine
 import com.moalmaz.almazcalc.ui.theme.CalculatorSkinPalette
 import com.moalmaz.almazcalc.util.HapticHelper
@@ -106,7 +107,7 @@ fun CalculatorDisplay(
     var detailsTarget by remember { mutableStateOf<MenuTarget?>(null) }
 
     val displayedResult = when {
-        state.isError -> state.finalResult
+        state.isError -> EngineErrorText.localize(state.finalResult, strings.isArabic)
         state.justEvaluated && state.finalResult.isNotEmpty() -> state.finalResult
         state.liveResult.isNotEmpty() -> state.liveResult
         else -> ""  // unfinished expression: no result until it is complete

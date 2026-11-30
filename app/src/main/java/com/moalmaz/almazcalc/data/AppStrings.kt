@@ -54,7 +54,8 @@ data class AppStrings(
     val result: String,
     val expressionMenu: String,
     val entryMenu: String,
-    val resultMenu: String
+    val resultMenu: String,
+    val isArabic: Boolean = false
 )
 
 fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
@@ -110,6 +111,7 @@ fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
         resultMenu = "Result menu"
     )
     AppLanguage.ARABIC -> AppStrings(
+        isArabic = true,
         appTitle = "AlmazCalc",
         calculator = "الآلة الحاسبة العلمية",
         calculationMode = "أوضاع الحساب (MODE)",

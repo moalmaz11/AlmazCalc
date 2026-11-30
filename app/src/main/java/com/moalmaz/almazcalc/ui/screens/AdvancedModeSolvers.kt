@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moalmaz.almazcalc.data.AppLanguage
 import com.moalmaz.almazcalc.data.AppStrings
+import com.moalmaz.almazcalc.data.EngineErrorText
 import com.moalmaz.almazcalc.engine.AdvancedModesEngine
 import com.moalmaz.almazcalc.engine.AngleUnit
 import com.moalmaz.almazcalc.engine.Complex
@@ -157,7 +158,7 @@ private fun ComplexCalculatorContent(isAr: Boolean, precision: Int, strings: App
                 0 -> z1 + z2; 1 -> z1 - z2; 2 -> z1 * z2; 3 -> z1 / z2; 4 -> z1.pow(2.0); else -> z1.pow(0.5)
             }
             res.format(precision.coerceAtMost(6)) to res.formatPolar(4)
-        } catch (e: Exception) { (e.message ?: "Error") to "" }
+        } catch (e: Exception) { EngineErrorText.localize(e.message ?: "Error", isAr) to "" }
         ResultBox(strings.result, listOf(
             "${if (isAr) "الصيغة الجبرية" else "Rectangular"}:  ${resultPair.first}",
             "${if (isAr) "الصيغة القطبية" else "Polar"}:  ${resultPair.second}",

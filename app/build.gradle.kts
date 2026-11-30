@@ -14,7 +14,7 @@ val releaseKeystoreProps = Properties().apply {
 }
 val hasReleaseKeystore = releaseKeystoreProps.getProperty("storeFile") != null
 
-// Version comes from version.properties only. versionCode = MAJOR*10000 + MINOR*100 + PATCH,
+// Version comes from version.properties only. versionCode = MAJOR*1000000 + MINOR*1000 + PATCH,
 // so it always grows with versionName and every workflow builds the same numbers.
 val versionProps = Properties().apply {
     rootProject.file("version.properties").inputStream().use { load(it) }
@@ -24,7 +24,10 @@ val appVersionCode: Int = appVersionName.split(".").let { parts ->
     require(parts.size == 3 && parts.all { it.toIntOrNull() != null }) {
         "versionName must be MAJOR.MINOR.PATCH in version.properties, got '$appVersionName'"
     }
-    parts[0].toInt() * 10000 + parts[1].toInt() * 100 + parts[2].toInt()
+    require(parts[1].toInt() < 1000 && parts[2].toInt() < 1000) {
+        "MINOR and PATCH must be below 1000 (versionCode limit), got '$appVersionName'"
+    }
+    parts[0].toInt() * 1000000 + parts[1].toInt() * 1000 + parts[2].toInt()
 }
 
 android {

@@ -1,9 +1,11 @@
-# AlmazCalc v1.0 — Open-Source Scientific Calculator (Android)
+# AlmazCalc — Open-Source Scientific Calculator (Android)
+
+[![Build](https://github.com/moalmaz11/AlmazCalc/actions/workflows/build-apk.yml/badge.svg)](https://github.com/moalmaz11/AlmazCalc/actions/workflows/build-apk.yml) [![Release](https://img.shields.io/github/v/release/moalmaz11/AlmazCalc)](https://github.com/moalmaz11/AlmazCalc/releases/latest) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white) ![Min SDK](https://img.shields.io/badge/Android-API%2024%2B-3DDC84?logo=android&logoColor=white)
 
 An advanced, 100% offline, privacy-first open-source scientific calculator for Android built with **Kotlin**, **Jetpack Compose**, and **Material 3**.
 
 - **Package name:** `com.moalmaz.almazcalc`
-- **Version:** set in [`version.properties`](version.properties) (the only place to change it). `versionCode` is computed from it as `MAJOR×10000 + MINOR×100 + PATCH`, so it always grows with the version.
+- **Version:** set in [`version.properties`](version.properties) (the only place to change it). `versionCode` is computed from it as `MAJOR×1000000 + MINOR×1000 + PATCH` (MINOR and PATCH must stay below 1000), so it always grows with the version.
 - **Android SDK:** `minSdk = 24`, `compileSdk = 36`, `targetSdk = 36` (full edge-to-edge)
 
 ## Features

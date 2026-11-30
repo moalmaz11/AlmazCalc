@@ -4,9 +4,8 @@ Thanks for helping improve AlmazCalc. The project is MIT-licensed and open to co
 
 ## Getting set up
 
-1. Install JDK 17, the Android SDK (platform 36), and Gradle 8.11.1.
-2. Create the Gradle wrapper once (the repository does not commit it yet): `gradle wrapper --gradle-version 8.11.1`.
-3. Run the checks:
+1. Install JDK 17 and the Android SDK (platform 36). The project includes the Gradle wrapper, so you do not need to install Gradle.
+2. Run the checks:
 
    ```bash
    ./gradlew testDebugUnitTest
