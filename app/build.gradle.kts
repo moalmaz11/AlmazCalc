@@ -14,18 +14,29 @@ val releaseKeystoreProps = Properties().apply {
 }
 val hasReleaseKeystore = releaseKeystoreProps.getProperty("storeFile") != null
 
+// Version comes from version.properties only. versionCode = MAJOR*10000 + MINOR*100 + PATCH,
+// so it always grows with versionName and every workflow builds the same numbers.
+val versionProps = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}
+val appVersionName: String = versionProps.getProperty("versionName").trim()
+val appVersionCode: Int = appVersionName.split(".").let { parts ->
+    require(parts.size == 3 && parts.all { it.toIntOrNull() != null }) {
+        "versionName must be MAJOR.MINOR.PATCH in version.properties, got '$appVersionName'"
+    }
+    parts[0].toInt() * 10000 + parts[1].toInt() * 100 + parts[2].toInt()
+}
+
 android {
-    namespace = "almazcalc.moalmaz.com"
+    namespace = "com.moalmaz.almazcalc"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "AlmazCalc.moalmaz.com"
+        applicationId = "com.moalmaz.almazcalc"
         minSdk = 24
         targetSdk = 36
-        // CI sets VERSION_CODE to the run number so each published build has a higher code than the last.
-        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-        // Release workflow sets VERSION_NAME from the git tag (e.g. v1.2.0 -> 1.2.0); local builds use 1.0.
-        versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -67,6 +78,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {

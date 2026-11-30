@@ -15,8 +15,8 @@ Thanks for helping improve AlmazCalc. The project is MIT-licensed and open to co
 
 ## Making a change
 
-- Keep the math engine (`app/src/main/java/almazcalc/moalmaz/com/engine/`) deterministic and free of Android dependencies, so it stays unit-testable.
-- Add or update a unit test in `app/src/test/java/almazcalc/moalmaz/com/` for every behavior change, especially numerical ones. Include the exact expected value and a tolerance.
+- Keep the math engine (`app/src/main/java/com/moalmaz/almazcalc/engine/`) deterministic and free of Android dependencies, so it stays unit-testable.
+- Add or update a unit test in `app/src/test/java/com/moalmaz/almazcalc/` for every behavior change, especially numerical ones. Include the exact expected value and a tolerance.
 - Run the full test suite before opening a pull request. CI runs it on every push and pull request.
 - Keep user-visible strings in `AppStrings.kt` in both English and Arabic.
 

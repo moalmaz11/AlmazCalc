@@ -2,7 +2,7 @@
 
 **Effective Date:** November 28, 2026  
 **Developer:** Mostafa Mahmoud Almaz  
-**Package Name:** `AlmazCalc.moalmaz.com`
+**Package Name:** `com.moalmaz.almazcalc`
 
 ---
 

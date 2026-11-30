@@ -2,8 +2,8 @@
 
 An advanced, 100% offline, privacy-first open-source scientific calculator for Android built with **Kotlin**, **Jetpack Compose**, and **Material 3**.
 
-- **Package name:** `AlmazCalc.moalmaz.com`
-- **Version:** `1.0` (`versionName`). `versionCode` comes from the `VERSION_CODE` environment variable (CI sets it to the run number) and defaults to `1` for local builds.
+- **Package name:** `com.moalmaz.almazcalc`
+- **Version:** set in [`version.properties`](version.properties) (the only place to change it). `versionCode` is computed from it as `MAJOR×10000 + MINOR×100 + PATCH`, so it always grows with the version.
 - **Android SDK:** `minSdk = 24`, `compileSdk = 36`, `targetSdk = 36` (full edge-to-edge)
 
 ## Features
@@ -36,13 +36,7 @@ Download the latest APK from the [Releases](../../releases) page and install it 
 
 ## Building
 
-Requirements: JDK 17, the Android SDK with platform 36, and Gradle 8.11.1.
-
-The repository does not include the Gradle wrapper (`gradlew`). Create it once with:
-
-```bash
-gradle wrapper --gradle-version 8.11.1
-```
+Requirements: JDK 17 and the Android SDK with platform 36. The project uses the included Gradle wrapper (`gradlew`), so you do not need to install Gradle.
 
 Then:
 
@@ -68,20 +62,20 @@ For CI, add these repository secrets instead of files:
 | Secret | Value |
 | --- | --- |
 | `KEYSTORE_BASE64` | `base64 -w0 release.keystore` (the whole file, base64-encoded) |
-| `KEYSTORE_PASSWORD` | the store password |
+| `STORE_PASSWORD` | the keystore (store) password |
 | `KEY_ALIAS` | the key alias (for example `almazcalc`) |
 | `KEY_PASSWORD` | the key password |
 
 ## Publishing a release
 
-Once the secrets above are set, tag a commit and push the tag:
+Once the secrets above are set, bump `versionName` in `version.properties`, commit it, and tag that same version (the tag must be `v` followed by the exact `versionName`):
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The `Release` workflow runs the unit tests, builds a signed APK whose version name comes from the tag (`v1.0.0` becomes `1.0.0`), and publishes it to GitHub Releases with generated release notes. It refuses to publish if the signing secrets are missing, so every attached APK is installable. Each run also uses its run number as the `versionCode`, so later releases always install as updates.
+The `Release` workflow first checks that the tag matches `version.properties` and stops if it does not. It then runs the unit tests, builds a signed APK named after the tag (for example `AlmazCalc-v1.0.0.apk`), and publishes it to GitHub Releases with generated release notes. It also refuses to publish if any of the four signing secrets is missing, so every attached APK is installable.
 
 Ordinary pushes and pull requests only run the `Test & Build APK` workflow, which produces downloadable build artifacts without publishing.
 
@@ -91,10 +85,10 @@ Bug reports, feature ideas, and pull requests are welcome. See [CONTRIBUTING.md]
 
 ## Project layout
 
-- `app/src/main/java/almazcalc/moalmaz/com/engine/` — math engine (`MathEngine`, `AdvancedModesEngine`, `NumberInputParser`)
-- `app/src/main/java/almazcalc/moalmaz/com/viewmodel/` — calculator state and evaluation
-- `app/src/main/java/almazcalc/moalmaz/com/ui/` — Compose screens, keypad, display, skins
-- `app/src/test/java/almazcalc/moalmaz/com/` — engine unit tests
+- `app/src/main/java/com/moalmaz/almazcalc/engine/` — math engine (`MathEngine`, `AdvancedModesEngine`, `NumberInputParser`)
+- `app/src/main/java/com/moalmaz/almazcalc/viewmodel/` — calculator state and evaluation
+- `app/src/main/java/com/moalmaz/almazcalc/ui/` — Compose screens, keypad, display, skins
+- `app/src/test/java/com/moalmaz/almazcalc/` — engine unit tests
 - `.github/workflows/build-apk.yml` — CI: tests, debug and release builds, artifacts
 - `.github/workflows/release.yml` — tag-triggered signed release published to GitHub Releases
 
