@@ -16,6 +16,17 @@ An advanced, 100% offline, privacy-first open-source scientific calculator for A
 - **Modern and efficient**: R8 code and resource shrinking, adaptive and Material You monochrome launcher icons, predictive back support, and automated GitHub Actions tests and APK builds.
 - **Privacy first**: 100% offline, no ads, no trackers, and only the vibration permission. See [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/light.jpg" width="200" alt="Light theme">
+  <img src="docs/screenshots/dark.jpg" width="200" alt="Dark AMOLED theme">
+  <img src="docs/screenshots/arabic-settings.jpg" width="200" alt="Arabic settings screen">
+  <img src="docs/screenshots/matrix.jpg" width="200" alt="Matrix mode">
+</p>
+
+<p align="center">Light · Dark (AMOLED) · Arabic (RTL) · Matrix mode</p>
+
 ## Known limits (verified)
 
 The calculator is accurate to about 14 significant digits in the cases below. Where the math cannot be resolved in double precision, it reports an error instead of a number that only looks exact.
