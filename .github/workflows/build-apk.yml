@@ -1,4 +1,4 @@
-Name: Test & Build Android APK
+name: Test & Build Android APK
 
 on:
   push:
