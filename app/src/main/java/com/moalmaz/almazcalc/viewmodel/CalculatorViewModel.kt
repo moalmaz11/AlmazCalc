@@ -83,15 +83,6 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     )
     val uiState: StateFlow<CalculatorUiState> = _uiState.asStateFlow()
 
-    private val atomicTokens = listOf(
-        "nthroot(", "randint(", "sinh⁻¹(", "cosh⁻¹(", "tanh⁻¹(",
-        "sin⁻¹(", "cos⁻¹(", "tan⁻¹(", "cot⁻¹(",
-        "PreAns", "solve(", "floor(", "ceil(", "logb(", "log₂(",
-        "sinh(", "cosh(", "tanh(", "d/dx(", "nPr(", "nCr(", "gcd(", "lcm(", "mod(",
-        "sin(", "cos(", "tan(", "cot(", "csc(", "sec(", "log(", "abs(", "exp(",
-        "pol(", "rec(", "min(", "max(", "rand()", "×10^",
-        "Ans", "ln(", "√(", "∛(", "∫(", "Σ(", "Π(", "^("
-    )
 
     private fun appendHistoryDedup(current: List<HistoryItem>, expr: String, result: String): List<HistoryItem> {
         val top = current.firstOrNull()
@@ -359,33 +350,8 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         evalJob?.cancel()
         _uiState.update { state ->
             val updatedSession = archiveCurrentIfCompleted(state)
-            val baseExpr: String
-            val baseCursor: Int
-            if (state.justEvaluated && !state.isError) {
-                baseExpr = "Ans"
-                baseCursor = baseExpr.length
-            } else if (state.isError) {
-                baseExpr = ""
-                baseCursor = 0
-            } else {
-                baseExpr = state.expression
-                baseCursor = state.cursorIndex.coerceIn(0, baseExpr.length)
-            }
-
-            val numStart = CalculatorTextEditing.findPrecedingNumeratorStart(baseExpr, baseCursor)
-            val newExpr: String
-            val newCursor: Int
-            if (numStart < baseCursor) {
-                val numText = baseExpr.substring(numStart, baseCursor)
-                val inserted = "frac($numText,)"
-                newExpr = baseExpr.substring(0, numStart) + inserted + baseExpr.substring(baseCursor)
-                newCursor = numStart + inserted.length - 1
-            } else {
-                val inserted = "frac(,)"
-                newExpr = baseExpr.substring(0, baseCursor) + inserted + baseExpr.substring(baseCursor)
-                newCursor = baseCursor + 5
-            }
-
+            val base = CalculatorTextEditing.insertBase(state.expression, state.cursorIndex, state.justEvaluated, state.isError, ansWhenJustEvaluated = true)
+            val (newExpr, newCursor) = CalculatorTextEditing.fractionInsertion(base.expr, base.cursor)
             state.copy(
                 sessionEntries = updatedSession,
                 expression = newExpr, cursorIndex = newCursor,
@@ -402,27 +368,9 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         evalJob?.cancel()
         _uiState.update { state ->
             val updatedSession = archiveCurrentIfCompleted(state)
-            val baseExpr: String
-            val baseCursor: Int
-
             val isBinaryOp = token in setOf("+", "−", "×", "÷", "×10^", "^()", "^(", "^", "²", "³", "⁻¹", "!", "%")
-            if (state.justEvaluated && !state.isError) {
-                if (isBinaryOp) {
-                    baseExpr = "Ans"
-                    baseCursor = baseExpr.length
-                } else {
-                    baseExpr = ""
-                    baseCursor = 0
-                }
-            } else if (state.isError) {
-                baseExpr = ""
-                baseCursor = 0
-            } else {
-                baseExpr = state.expression
-                baseCursor = state.cursorIndex.coerceIn(0, baseExpr.length)
-            }
-
-            val (newExpr, newCursor) = ExpressionEditor.insert(baseExpr, baseCursor, token, cursorOffsetFromEnd)
+            val base = CalculatorTextEditing.insertBase(state.expression, state.cursorIndex, state.justEvaluated, state.isError, isBinaryOp)
+            val (newExpr, newCursor) = ExpressionEditor.insert(base.expr, base.cursor, token, cursorOffsetFromEnd)
 
             state.copy(
                 sessionEntries = updatedSession,
@@ -441,79 +389,15 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         evalJob?.cancel()
         var changedExpr = false
         _uiState.update { state ->
-            val expr = state.expression
-            if (expr.isEmpty()) return@update state.copy(isShift = false, isAlpha = false)
-            val cursor = state.cursorIndex.coerceIn(0, expr.length)
-            if (cursor == 0) return@update state
-
-            val frac = CalculatorTextEditing.findInnermostFraction(expr, cursor)
-            if (frac != null) {
-                if (cursor == frac.comma + 1) {
-                    val numStr = expr.substring(frac.openParen + 1, frac.comma)
-                    val denStr = expr.substring(frac.comma + 1, frac.closeParen)
-                    if (denStr.isEmpty()) {
-                        val newExpr = expr.substring(0, frac.start) + numStr + expr.substring(frac.closeParen + 1)
-                        val newCursor = frac.start + numStr.length
-                        changedExpr = true
-                        return@update state.copy(expression = newExpr, cursorIndex = newCursor, justEvaluated = false, isError = false, isShift = false, isAlpha = false)
-                    } else {
-                        return@update state.copy(cursorIndex = frac.comma, justEvaluated = false)
-                    }
-                }
-                if (cursor == frac.openParen + 1) {
-                    val numStr = expr.substring(frac.openParen + 1, frac.comma)
-                    val denStr = expr.substring(frac.comma + 1, frac.closeParen)
-                    val replacement = if (numStr.isNotEmpty()) numStr else denStr
-                    val newExpr = expr.substring(0, frac.start) + replacement + expr.substring(frac.closeParen + 1)
-                    changedExpr = true
-                    return@update state.copy(expression = newExpr, cursorIndex = frac.start, justEvaluated = false, isError = false, isShift = false, isAlpha = false)
-                }
-            }
-
-            if (cursor >= 2 && expr[cursor - 1] == ')') {
-                val matchingOpen = CalculatorTextEditing.findMatchingOpenParen(expr, cursor - 1)
-                if (matchingOpen != -1) {
-                    if (matchingOpen == cursor - 2) {
-                        var tokStart = matchingOpen
-                        while (tokStart > 0 && (expr[tokStart - 1].isLetter() || expr[tokStart - 1] in setOf('√', '∛', '^', '∫', 'Σ', 'Π', '⁻', '¹', '₂'))) {
-                            tokStart--
-                        }
-                        if (tokStart < matchingOpen) {
-                            val newExpr = expr.removeRange(tokStart, cursor)
-                            changedExpr = true
-                            return@update state.copy(expression = newExpr, cursorIndex = tokStart, justEvaluated = false, isError = false, isShift = false, isAlpha = false)
-                        }
-                    }
-                    val fSpan = CalculatorTextEditing.findFractionByClose(expr, cursor - 1)
-                    if (fSpan != null) {
-                        val numStr = expr.substring(fSpan.openParen + 1, fSpan.comma)
-                        val denStr = expr.substring(fSpan.comma + 1, fSpan.closeParen)
-                        if (numStr.isEmpty() && denStr.isEmpty()) {
-                            val newExpr = expr.removeRange(fSpan.start, cursor)
-                            changedExpr = true
-                            return@update state.copy(expression = newExpr, cursorIndex = fSpan.start)
-                        }
-                        return@update state.copy(cursorIndex = fSpan.closeParen, justEvaluated = false)
-                    }
-                }
-            }
-
-            val prefixBeforeCursor = expr.substring(0, cursor)
-            val matchedToken = atomicTokens.firstOrNull { prefixBeforeCursor.endsWith(it) }
-            val deleteLen = matchedToken?.length ?: 1
-            val startDel = (cursor - deleteLen).coerceAtLeast(0)
-            var endDel = cursor
-
-            if (matchedToken != null && matchedToken.endsWith("(") && endDel < expr.length && expr[endDel] == ')') {
-                endDel++
-            }
-
-            val newExpr = expr.removeRange(startDel, endDel)
-            changedExpr = true
+            val p = CalculatorTextEditing.backspace(state.expression, state.cursorIndex)
+            if (p.changed) changedExpr = true
             state.copy(
-                expression = newExpr, cursorIndex = startDel,
-                justEvaluated = false, isError = false, isShift = false, isAlpha = false,
-                formatMode = DisplayFormatMode.DECIMAL
+                expression = p.expression, cursorIndex = p.cursor,
+                justEvaluated = p.justEvaluated ?: state.justEvaluated,
+                isError = p.isError ?: state.isError,
+                isShift = p.isShift ?: state.isShift,
+                isAlpha = p.isAlpha ?: state.isAlpha,
+                formatMode = p.formatMode ?: state.formatMode
             )
         }
         if (changedExpr) scheduleLiveRecompute()
@@ -554,41 +438,15 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     // --- D-Pad Navigation ---
     fun moveCursorLeft() {
         _uiState.update { state ->
-            val expr = state.expression
-            val cur = state.cursorIndex.coerceIn(0, expr.length)
-            if (cur == 0) return@update state
-
-            val frac = CalculatorTextEditing.findInnermostFraction(expr, cur)
-            if (frac != null) {
-                if (cur == frac.openParen + 1) return@update state.copy(cursorIndex = frac.start, justEvaluated = false)
-                if (cur == frac.comma + 1) return@update state.copy(cursorIndex = frac.comma, justEvaluated = false)
-            }
-
-            val before = expr.substring(0, cur)
-            val matched = atomicTokens.firstOrNull { before.endsWith(it) }
-            val next = if (matched != null) cur - matched.length else cur - 1
-            state.copy(cursorIndex = next.coerceAtLeast(0), justEvaluated = false)
+            val p = CalculatorTextEditing.cursorLeft(state.expression, state.cursorIndex)
+            state.copy(cursorIndex = p.cursor, justEvaluated = p.justEvaluated ?: state.justEvaluated)
         }
     }
 
     fun moveCursorRight() {
         _uiState.update { state ->
-            val expr = state.expression
-            val cur = state.cursorIndex.coerceIn(0, expr.length)
-            if (cur >= expr.length) return@update state
-
-            if (expr.startsWith("frac(", cur)) {
-                return@update state.copy(cursorIndex = cur + 5, justEvaluated = false)
-            }
-
-            val frac = CalculatorTextEditing.findInnermostFraction(expr, cur)
-            if (frac != null && cur == frac.comma) {
-                return@update state.copy(cursorIndex = frac.comma + 1, justEvaluated = false)
-            }
-
-            val matched = atomicTokens.firstOrNull { expr.startsWith(it, cur) }
-            val next = if (matched != null) cur + matched.length else cur + 1
-            state.copy(cursorIndex = next.coerceAtMost(expr.length), justEvaluated = false)
+            val p = CalculatorTextEditing.cursorRight(state.expression, state.cursorIndex)
+            state.copy(cursorIndex = p.cursor, justEvaluated = p.justEvaluated ?: state.justEvaluated)
         }
     }
 
