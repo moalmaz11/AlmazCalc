@@ -1,10 +1,14 @@
 package com.moalmaz.almazcalc.viewmodel
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewModelScope
 import com.moalmaz.almazcalc.data.AppLanguage
 import com.moalmaz.almazcalc.data.CalculatorStorage
+import com.moalmaz.almazcalc.data.CalculatorStore
 import com.moalmaz.almazcalc.data.HistoryItem
 import com.moalmaz.almazcalc.data.UserSettings
 import com.moalmaz.almazcalc.engine.AngleUnit
@@ -13,6 +17,8 @@ import com.moalmaz.almazcalc.engine.ExpressionEditor
 import com.moalmaz.almazcalc.engine.MathEngine
 import com.moalmaz.almazcalc.ui.theme.CalculatorSkinId
 import com.moalmaz.almazcalc.util.VibrationStrength
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,8 +71,20 @@ data class CalculatorUiState(
     val statusToast: String? = null
 )
 
-class CalculatorViewModel(application: Application) : AndroidViewModel(application) {
-    private val storage = CalculatorStorage(application.applicationContext)
+class CalculatorViewModel(
+    private val storage: CalculatorStore,
+    private val workDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    scopeOverride: CoroutineScope? = null
+) : ViewModel() {
+
+    companion object {
+        /** The ViewModel the app uses: SharedPreferences storage, real dispatchers, and the ViewModel scope. */
+        fun factory(application: Application): ViewModelProvider.Factory = viewModelFactory {
+            initializer { CalculatorViewModel(CalculatorStorage(application.applicationContext)) }
+        }
+    }
+
+    private val scope: CoroutineScope = scopeOverride ?: viewModelScope
     private val initialHistory = storage.loadHistory()
     private val idGenerator = AtomicLong(
         maxOf(System.currentTimeMillis(), initialHistory.maxOfOrNull { it.id } ?: 0L)
@@ -498,8 +516,8 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         if (expr.isEmpty()) return
 
         liveEvalJob?.cancel()
-        evalJob = viewModelScope.launch {
-            val polRec = withContext(Dispatchers.Default) {
+        evalJob = scope.launch {
+            val polRec = withContext(workDispatcher) {
                 MathEngine.evaluatePolarOrRect(expr, state.settings.angleUnit, state.variables)
             }
             if (_uiState.value.expression.trim() != expr) return@launch
@@ -533,7 +551,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                 return@launch
             }
 
-            val evalResult = withContext(Dispatchers.Default) {
+            val evalResult = withContext(workDispatcher) {
                 val cancelledCheck = { !coroutineContext.isActive }
                 if (expr.contains("=") && !expr.startsWith("solve(")) {
                     MathEngine.solveEquation(expr, 1.0, state.settings.angleUnit, state.variables, cancelledCheck)
@@ -585,8 +603,8 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
             return
         }
         liveEvalJob?.cancel()
-        evalJob = viewModelScope.launch {
-            val res = withContext(Dispatchers.Default) {
+        evalJob = scope.launch {
+            val res = withContext(workDispatcher) {
                 MathEngine.solveEquation(expr, 1.0, state.settings.angleUnit, state.variables) { !coroutineContext.isActive }
             }
             if (!isActive) return@launch
@@ -684,8 +702,8 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         }
         val settings = snap.settings
         val vars = snap.variables
-        liveEvalJob = viewModelScope.launch {
-            val outcome: Pair<String, Double?> = withContext(Dispatchers.Default) {
+        liveEvalJob = scope.launch {
+            val outcome: Pair<String, Double?> = withContext(workDispatcher) {
                 val cancelledCheck = { !coroutineContext.isActive }
                 val polRec = MathEngine.evaluatePolarOrRect(expr, settings.angleUnit, vars)
                 if (polRec != null) {

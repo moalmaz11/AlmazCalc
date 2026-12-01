@@ -26,10 +26,10 @@ data class UserSettings(
     val digitGrouping: Boolean = true
 )
 
-class CalculatorStorage(context: Context) {
+class CalculatorStorage(context: Context) : CalculatorStore {
     private val prefs = context.getSharedPreferences("almaz_calc_prefs", Context.MODE_PRIVATE)
 
-    fun loadSettings(): UserSettings {
+    override fun loadSettings(): UserSettings {
         val skinName = prefs.getString("skin", CalculatorSkinId.AMOLED_PRO.name)
         val langCode = prefs.getString("lang", AppLanguage.ENGLISH.code)
         val angleName = prefs.getString("angle", AngleUnit.DEG.name)
@@ -47,7 +47,7 @@ class CalculatorStorage(context: Context) {
         )
     }
 
-    fun saveSettings(settings: UserSettings) {
+    override fun saveSettings(settings: UserSettings) {
         prefs.edit()
             .putString("skin", settings.skin.name)
             .putString("lang", settings.language.code)
@@ -59,7 +59,7 @@ class CalculatorStorage(context: Context) {
             .apply()
     }
 
-    fun loadHistory(): List<HistoryItem> {
+    override fun loadHistory(): List<HistoryItem> {
         val raw = prefs.getString("history_json", "[]") ?: "[]"
         return try {
             val arr = JSONArray(raw)
@@ -81,7 +81,7 @@ class CalculatorStorage(context: Context) {
         }
     }
 
-    fun saveHistory(items: List<HistoryItem>) {
+    override fun saveHistory(items: List<HistoryItem>) {
         val arr = JSONArray()
         items.take(100).forEach { item ->
             arr.put(
@@ -96,7 +96,7 @@ class CalculatorStorage(context: Context) {
         prefs.edit().putString("history_json", arr.toString()).apply()
     }
 
-    fun loadVariables(): Map<String, Double> {
+    override fun loadVariables(): Map<String, Double> {
         val raw = prefs.getString("vars_json", "{}") ?: "{}"
         return try {
             val obj = JSONObject(raw)
@@ -112,7 +112,7 @@ class CalculatorStorage(context: Context) {
         }
     }
 
-    fun saveVariables(vars: Map<String, Double>) {
+    override fun saveVariables(vars: Map<String, Double>) {
         val obj = JSONObject()
         vars.forEach { (k, v) ->
             if (!v.isNaN() && !v.isInfinite()) obj.put(k, v)

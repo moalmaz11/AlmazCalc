@@ -2,6 +2,7 @@
 
 package com.moalmaz.almazcalc
 
+import android.app.Application
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -100,7 +101,7 @@ private enum class ActiveSheet {
 }
 
 @Composable
-fun AlmazCalcRoot(vm: CalculatorViewModel = viewModel()) {
+fun AlmazCalcRoot(vm: CalculatorViewModel = viewModel(factory = CalculatorViewModel.factory(LocalContext.current.applicationContext as Application))) {
     val state by vm.uiState.collectAsState()
     val palette = resolveSkinPalette(state.settings.skin)
     val strings = stringsFor(state.settings.language)
