@@ -13,14 +13,14 @@ import androidx.compose.ui.platform.LocalContext
 
 enum class CalculatorSkinId(val nameEn: String, val nameAr: String) {
     AMOLED_PRO("AMOLED Pro", "AMOLED برو"),
-    PURE_AMOLED("Amoled", "AMOLED أسود"),
+    PURE_AMOLED("Pure AMOLED", "AMOLED أسود"),
     MATERIAL_YOU("Material You", "Material You"),
     MATERIAL_DARK("Material Dark", "ماتيريال داكن"),
     MATERIAL_LIGHT("Material Light", "ماتيريال فاتح"),
     SLATE("Slate", "سليت كلاسيك"),
     MODERN("Modern", "مودرن فاتح"),
-    SOLARIZE("Solarize", "سولارايز داكن"),
-    SOLARIZE_LIGHT("Solarize Light", "سولارايز فاتح"),
+    SOLARIZE("Solarized Dark", "سولارايز داكن"),
+    SOLARIZE_LIGHT("Solarized Light", "سولارايز فاتح"),
     ANALOG("Analog", "أنالوج كلاسيكي"),
     TAVERN("Tavern", "تافيرن دافئ"),
     TURQUOISE_WHITE("Turquoise White", "فيروزي أبيض"),

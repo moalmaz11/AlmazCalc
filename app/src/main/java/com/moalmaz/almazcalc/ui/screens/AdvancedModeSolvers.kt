@@ -151,7 +151,7 @@ private fun ComplexCalculatorContent(isAr: Boolean, precision: Int, strings: App
     if (hasError) {
         ResultBox(strings.result, listOf(invalidFieldMsg(isAr)))
     } else {
-        val z1 = Complex(va1!!, vb1!!)
+        val z1 = Complex(va1 ?: 0.0, vb1 ?: 0.0)
         val z2 = Complex(va2 ?: 0.0, vb2 ?: 0.0)
         val resultPair: Pair<String, String> = try {
             val res = when (opIdx) {
@@ -466,7 +466,7 @@ private fun MatrixCalculatorContent(isAr: Boolean, precision: Int, strings: AppS
     if (parsedA.any { it == null } || (op <= 2 && parsedB.any { it == null })) {
         ResultBox("${strings.result} (${ops[op]})", listOf(invalidFieldMsg(isAr)))
     } else {
-        val aArr = Array(dim) { r -> DoubleArray(dim) { c -> parsedA[r * dim + c]!! } }
+        val aArr = Array(dim) { r -> DoubleArray(dim) { c -> (parsedA[r * dim + c] ?: 0.0) } }
         val bArr = Array(dim) { r -> DoubleArray(dim) { c -> parsedB[r * dim + c] ?: 0.0 } }
         val p = precision.coerceAtMost(5)
         fun formatMat(m: Array<DoubleArray>) = m.map { row -> "[ " + row.joinToString(" ,  ") { MathEngine.formatDecimal(it, p) } + " ]" }
@@ -515,8 +515,8 @@ private fun VectorCalculatorContent(isAr: Boolean, precision: Int, strings: AppS
     if (pA.any { it == null } || pB.any { it == null }) {
         ResultBox(strings.result, listOf(invalidFieldMsg(isAr)))
     } else {
-        val a = DoubleArray(dim) { pA[it]!! }
-        val b = DoubleArray(dim) { pB[it]!! }
+        val a = DoubleArray(dim) { (pA[it] ?: 0.0) }
+        val b = DoubleArray(dim) { (pB[it] ?: 0.0) }
         val p = precision.coerceAtMost(5)
         fun fmtVec(v: DoubleArray) = "(" + v.joinToString(", ") { MathEngine.formatDecimal(it, p) } + ")"
         val angle = AdvancedModesEngine.vectorAngleDeg(a, b)
@@ -559,7 +559,7 @@ private fun PolynomialSolverContent(degree: Int, isAr: Boolean, precision: Int, 
     if (parsedCoeffs.any { it == null }) {
         ResultBox(strings.result, listOf(invalidFieldMsg(isAr)))
     } else {
-        val roots = AdvancedModesEngine.solvePolynomial(parsedCoeffs.map { it!! })
+        val roots = AdvancedModesEngine.solvePolynomial(parsedCoeffs.filterNotNull())
         val p = precision.coerceAtMost(6)
         val lines = if (roots.isEmpty()) {
             listOf(if (isAr) "أدخل معاملاً رئيسياً لا يساوي الصفر." else "Enter a non-zero leading coefficient.")
@@ -598,8 +598,8 @@ private fun LinearSystemSolverContent(unknowns: Int, isAr: Boolean, precision: I
     if (parsedGrid.any { it == null }) {
         ResultBox(strings.result, listOf(invalidFieldMsg(isAr)))
     } else {
-        val matA = Array(unknowns) { r -> DoubleArray(unknowns) { c -> parsedGrid[r * (unknowns + 1) + c]!! } }
-        val vecB = DoubleArray(unknowns) { r -> parsedGrid[r * (unknowns + 1) + unknowns]!! }
+        val matA = Array(unknowns) { r -> DoubleArray(unknowns) { c -> (parsedGrid[r * (unknowns + 1) + c] ?: 0.0) } }
+        val vecB = DoubleArray(unknowns) { r -> (parsedGrid[r * (unknowns + 1) + unknowns] ?: 0.0) }
         val p = precision.coerceAtMost(6)
         val lines = when (val res = AdvancedModesEngine.solveLinearSystem(matA, vecB)) {
             is AdvancedModesEngine.LinearSystemResult.Unique -> res.solution.mapIndexed { idx, v -> "${varNames[idx]} = ${MathEngine.formatDecimal(v, p)}" }
@@ -637,7 +637,7 @@ private fun InequalitySolverContent(degree: Int, op: IneqOp, isAr: Boolean, prec
     if (parsedCoeffs.any { it == null }) {
         ResultBox(strings.result, listOf(invalidFieldMsg(isAr)))
     } else {
-        val solution = AdvancedModesEngine.solveInequality(parsedCoeffs.map { it!! }, op, precision.coerceAtMost(5))
+        val solution = AdvancedModesEngine.solveInequality(parsedCoeffs.filterNotNull(), op, precision.coerceAtMost(5))
         ResultBox(strings.result, listOf(solution))
     }
 }
