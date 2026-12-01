@@ -33,12 +33,6 @@ enum class DisplayFormatMode {
     PRIME_FACTOR
 }
 
-data class FractionSpan(
-    val start: Int,
-    val openParen: Int,
-    val comma: Int,
-    val closeParen: Int
-)
 
 data class SessionEntry(
     val id: Long,
@@ -378,7 +372,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                 baseCursor = state.cursorIndex.coerceIn(0, baseExpr.length)
             }
 
-            val numStart = findPrecedingNumeratorStart(baseExpr, baseCursor)
+            val numStart = CalculatorTextEditing.findPrecedingNumeratorStart(baseExpr, baseCursor)
             val newExpr: String
             val newCursor: Int
             if (numStart < baseCursor) {
@@ -402,38 +396,6 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
             )
         }
         scheduleLiveRecompute()
-    }
-
-    private fun findPrecedingNumeratorStart(expr: String, cursor: Int): Int {
-        if (cursor <= 0) return cursor
-        val prevChar = expr[cursor - 1]
-        if (prevChar == ')') {
-            var depth = 0
-            var i = cursor - 1
-            while (i >= 0) {
-                if (expr[i] == ')') depth++
-                else if (expr[i] == '(') {
-                    depth--
-                    if (depth == 0) {
-                        var fnStart = i
-                        while (fnStart > 0 && (expr[fnStart - 1].isLetter() || expr[fnStart - 1] in setOf('√', '∛', '⁻', '¹', '₂'))) {
-                            fnStart--
-                        }
-                        return fnStart
-                    }
-                }
-                i--
-            }
-            return cursor
-        }
-        if (prevChar.isDigit() || prevChar == '.' || prevChar in setOf('π', 'e', '∞', '²', '³', '!') || prevChar.isLetter()) {
-            var i = cursor - 1
-            while (i >= 0 && (expr[i].isDigit() || expr[i] == '.' || expr[i].isLetter() || expr[i] in setOf('π', '∞', '²', '³', '!'))) {
-                i--
-            }
-            return i + 1
-        }
-        return cursor
     }
 
     fun insertToken(token: String, cursorOffsetFromEnd: Int = 0) {
@@ -484,7 +446,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
             val cursor = state.cursorIndex.coerceIn(0, expr.length)
             if (cursor == 0) return@update state
 
-            val frac = findInnermostFraction(expr, cursor)
+            val frac = CalculatorTextEditing.findInnermostFraction(expr, cursor)
             if (frac != null) {
                 if (cursor == frac.comma + 1) {
                     val numStr = expr.substring(frac.openParen + 1, frac.comma)
@@ -509,7 +471,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
             }
 
             if (cursor >= 2 && expr[cursor - 1] == ')') {
-                val matchingOpen = findMatchingOpenParen(expr, cursor - 1)
+                val matchingOpen = CalculatorTextEditing.findMatchingOpenParen(expr, cursor - 1)
                 if (matchingOpen != -1) {
                     if (matchingOpen == cursor - 2) {
                         var tokStart = matchingOpen
@@ -522,7 +484,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                             return@update state.copy(expression = newExpr, cursorIndex = tokStart, justEvaluated = false, isError = false, isShift = false, isAlpha = false)
                         }
                     }
-                    val fSpan = findFractionByClose(expr, cursor - 1)
+                    val fSpan = CalculatorTextEditing.findFractionByClose(expr, cursor - 1)
                     if (fSpan != null) {
                         val numStr = expr.substring(fSpan.openParen + 1, fSpan.comma)
                         val denStr = expr.substring(fSpan.comma + 1, fSpan.closeParen)
@@ -596,7 +558,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
             val cur = state.cursorIndex.coerceIn(0, expr.length)
             if (cur == 0) return@update state
 
-            val frac = findInnermostFraction(expr, cur)
+            val frac = CalculatorTextEditing.findInnermostFraction(expr, cur)
             if (frac != null) {
                 if (cur == frac.openParen + 1) return@update state.copy(cursorIndex = frac.start, justEvaluated = false)
                 if (cur == frac.comma + 1) return@update state.copy(cursorIndex = frac.comma, justEvaluated = false)
@@ -619,7 +581,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                 return@update state.copy(cursorIndex = cur + 5, justEvaluated = false)
             }
 
-            val frac = findInnermostFraction(expr, cur)
+            val frac = CalculatorTextEditing.findInnermostFraction(expr, cur)
             if (frac != null && cur == frac.comma) {
                 return@update state.copy(cursorIndex = frac.comma + 1, justEvaluated = false)
             }
@@ -633,7 +595,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     fun navigateUpOrNumerator() {
         var loadedHistory = false
         _uiState.update { state ->
-            val frac = findInnermostFraction(state.expression, state.cursorIndex)
+            val frac = CalculatorTextEditing.findInnermostFraction(state.expression, state.cursorIndex)
             if (frac != null && state.cursorIndex > frac.comma && state.cursorIndex <= frac.closeParen) {
                 return@update state.copy(cursorIndex = frac.comma, justEvaluated = false)
             }
@@ -652,7 +614,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     fun navigateDownOrDenominator() {
         var loadedHistory = false
         _uiState.update { state ->
-            val frac = findInnermostFraction(state.expression, state.cursorIndex)
+            val frac = CalculatorTextEditing.findInnermostFraction(state.expression, state.cursorIndex)
             if (frac != null && state.cursorIndex >= frac.openParen + 1 && state.cursorIndex <= frac.comma) {
                 return@update state.copy(cursorIndex = frac.closeParen, justEvaluated = false)
             }
@@ -668,48 +630,6 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
             )
         }
         if (loadedHistory) scheduleLiveRecompute()
-    }
-
-    private fun findAllFractions(expr: String): List<FractionSpan> {
-        val list = mutableListOf<FractionSpan>()
-        var i = 0
-        while (i < expr.length) {
-            if (expr.startsWith("frac(", i)) {
-                val openIdx = i + 4
-                var depth = 1
-                var commaIdx = -1
-                var j = openIdx + 1
-                while (j < expr.length && depth > 0) {
-                    when (expr[j]) {
-                        '(' -> depth++
-                        ')' -> depth--
-                        ',' -> if (depth == 1 && commaIdx == -1) commaIdx = j
-                    }
-                    if (depth > 0) j++
-                }
-                if (depth == 0 && commaIdx != -1) list.add(FractionSpan(i, openIdx, commaIdx, j))
-            }
-            i++
-        }
-        return list
-    }
-
-    private fun findInnermostFraction(expr: String, cursor: Int): FractionSpan? =
-        findAllFractions(expr).filter { cursor >= it.openParen + 1 && cursor <= it.closeParen }.minByOrNull { it.closeParen - it.start }
-
-    private fun findFractionByClose(expr: String, closeIdx: Int): FractionSpan? =
-        findAllFractions(expr).firstOrNull { it.closeParen == closeIdx }
-
-    private fun findMatchingOpenParen(expr: String, closeIdx: Int): Int {
-        var depth = 0
-        for (i in closeIdx downTo 0) {
-            if (expr[i] == ')') depth++
-            else if (expr[i] == '(') {
-                depth--
-                if (depth == 0) return i
-            }
-        }
-        return -1
     }
 
     // --- Evaluation & Formatting (runs off-main-thread for safety) ---
