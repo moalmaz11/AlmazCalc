@@ -1,5 +1,6 @@
 package com.moalmaz.almazcalc.viewmodel
 
+import kotlinx.coroutines.test.advanceUntilIdle
 import com.moalmaz.almazcalc.data.CalculatorStore
 import com.moalmaz.almazcalc.data.HistoryItem
 import com.moalmaz.almazcalc.data.UserSettings
