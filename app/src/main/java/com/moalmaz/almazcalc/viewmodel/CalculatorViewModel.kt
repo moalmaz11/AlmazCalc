@@ -762,24 +762,7 @@ class CalculatorViewModel(
             val next = transform(state.settings)
             savedSettings = next
             shouldRecomputeLive = recomputeLive && !state.justEvaluated && state.expression.isNotBlank()
-            if (reformatDisplayed && !state.isError && state.formatMode == DisplayFormatMode.DECIMAL && state.lastNumericValue != null) {
-                val v = state.lastNumericValue
-                val currentDisplay = if (state.justEvaluated) state.finalResult else state.liveResult
-                val isPlainNumber = currentDisplay.isNotEmpty() &&
-                    !currentDisplay.contains("=") && !currentDisplay.contains(",")
-                if (isPlainNumber) {
-                    val reformatted = MathEngine.formatDecimal(v, next.precision, grouped = next.digitGrouping)
-                    state.copy(
-                        settings = next,
-                        liveResult = reformatted,
-                        finalResult = if (state.justEvaluated) reformatted else state.finalResult
-                    )
-                } else {
-                    state.copy(settings = next)
-                }
-            } else {
-                state.copy(settings = next)
-            }
+            state.let { reformatForDisplay(it, next, reformatDisplayed) }
         }
         savedSettings?.let { storage.saveSettings(it) }
         if (shouldRecomputeLive) scheduleLiveRecompute()
