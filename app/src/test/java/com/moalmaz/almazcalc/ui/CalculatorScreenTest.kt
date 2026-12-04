@@ -1,12 +1,10 @@
 package com.moalmaz.almazcalc.ui
 
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.performClick
 import com.moalmaz.almazcalc.AlmazCalcRoot
 import com.moalmaz.almazcalc.data.CalculatorStore
