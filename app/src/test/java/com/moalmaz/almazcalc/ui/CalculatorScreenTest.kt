@@ -3,7 +3,9 @@ package com.moalmaz.almazcalc.ui
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.performClick
 import com.moalmaz.almazcalc.AlmazCalcRoot
@@ -27,6 +29,7 @@ private class InMemoryCalculatorStore : CalculatorStore {
     override fun saveVariables(vars: Map<String, Double>) {}
 }
 
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CalculatorScreenTest {
@@ -57,7 +60,7 @@ class CalculatorScreenTest {
         key("+").performClick()
         key("3").performClick()
         key("=").performClick()
-        composeRule.waitUntilAtLeastOneExists(hasText("5") and !hasClickAction(), timeoutMillis = 5_000)
-        composeRule.onAllNodes(hasText("5") and !hasClickAction()).onFirst().assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasText("5") and hasClickAction().not(), timeoutMillis = 5_000)
+        composeRule.onAllNodes(hasText("5") and hasClickAction().not()).onFirst().assertExists()
     }
 }
