@@ -1,5 +1,6 @@
 package com.moalmaz.almazcalc.ui.theme
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
@@ -66,9 +67,11 @@ data class CalculatorSkinPalette(
 )
 
 @Composable
-fun resolveSkinPalette(skinId: CalculatorSkinId): CalculatorSkinPalette {
-    val context = LocalContext.current
-    val systemDark = isSystemInDarkTheme()
+fun resolveSkinPalette(skinId: CalculatorSkinId): CalculatorSkinPalette =
+    skinPaletteFor(skinId, LocalContext.current, isSystemInDarkTheme())
+
+/** Plain palette lookup, usable outside Compose (e.g. MainActivity.onCreate). */
+fun skinPaletteFor(skinId: CalculatorSkinId, context: Context, systemDark: Boolean): CalculatorSkinPalette {
 
     return when (skinId) {
         CalculatorSkinId.AMOLED_PRO -> CalculatorSkinPalette(
