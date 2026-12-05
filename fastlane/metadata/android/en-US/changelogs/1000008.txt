@@ -1,0 +1,1 @@
+Version 1.0.8: pressing back now closes the open navigation drawer instead of exiting the app. Adds the app icon for F-Droid.
