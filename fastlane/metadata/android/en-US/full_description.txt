@@ -1,0 +1,9 @@
+AlmazCalc is an advanced, 100% offline, privacy-first scientific calculator.
+
+- Natural 2D math display: stacked fractions, radicals, superscripts, calculus blocks and multi-row history.
+- Definite and improper integrals, derivatives, sums, products and equation solving with divergence diagnostics.
+- Calculation modes: MATH, complex, statistics, base-N, table, matrix, vector, polynomial and linear systems.
+- Unit converter (12 categories) and 21 scientific constants.
+- English and Arabic, with Arabic-Indic digits and RTL layout.
+- 16 built-in skins.
+- No ads, no trackers, no internet permission. Only the vibration permission is used.
