@@ -14,6 +14,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -168,6 +169,9 @@ fun AlmazCalcRoot(vm: CalculatorViewModel = viewModel(factory = CalculatorViewMo
     var selectedToolMode by remember { mutableStateOf(CalcMode.CMPLX) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    BackHandler(enabled = drawerState.isOpen) {
+        scope.launch { drawerState.close() }
+    }
 
     fun openMode(mode: CalcMode) {
         when (mode) {
