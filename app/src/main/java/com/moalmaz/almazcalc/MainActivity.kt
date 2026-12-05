@@ -2,6 +2,11 @@
 
 package com.moalmaz.almazcalc
 
+import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
+import androidx.compose.ui.graphics.toArgb
+import com.moalmaz.almazcalc.data.CalculatorStorage
+import com.moalmaz.almazcalc.ui.theme.skinPaletteFor
 import android.app.Application
 import android.os.Build
 import android.os.Bundle
@@ -92,6 +97,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Paint the window with the saved skin's background before the first Compose frame,
+        // so the default black does not flash when the app opens.
+        run {
+            val saved = CalculatorStorage(this).loadSettings()
+            val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+            val bg = skinPaletteFor(saved.skin, this, isDark).bodyBg.toArgb()
+            window.setBackgroundDrawable(ColorDrawable(bg))
+        }
         setContent { AlmazCalcRoot() }
     }
 }
