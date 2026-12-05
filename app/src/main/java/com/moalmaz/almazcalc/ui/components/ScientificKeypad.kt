@@ -200,7 +200,7 @@ fun ScientificKeypad(
         if (toCopy.isNotEmpty()) {
             val clean = toCopy.replace(" ", "")
             clipboard.setText(AnnotatedString(clean))
-            viewModel.showToast("Copied: $clean")
+            viewModel.showToast(viewModel.copiedToast(clean))
         }
         viewModel.clearModifiers()
     }
