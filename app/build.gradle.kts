@@ -31,6 +31,10 @@ val appVersionCode: Int = appVersionName.split(".").let { parts ->
 }
 
 android {
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
