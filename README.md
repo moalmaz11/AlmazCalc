@@ -41,7 +41,7 @@ The calculator is accurate to about 14 significant digits in the cases below. Wh
 - **Slow tail decay** (for example `∫₁^∞ x^(−1.5)`) is accurate to about `1e-8`.
 - **Discontinuities** (jumps) are integrated to about `1e-7`.
 - **Memory letters** `A–F`, `X`, `Y`, `M` that have not been stored evaluate to `0`, as on most scientific calculators.
-- **Expression nesting** is limited to 63 levels of parentheses; deeper input reports `Expression Too Deep`.
+- **Expression nesting** is limited to 128 levels of nesting; deeper input reports `Expression Too Deep`.
 
 ## Download and install
 
@@ -84,13 +84,13 @@ For CI, add these repository secrets instead of files:
 Once the secrets above are set, bump `versionName` in `version.properties`, commit it, and tag that same version (the tag must be `v` followed by the exact `versionName`):
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.6
+git push origin v1.0.6
 ```
 
-The `Release` workflow first checks that the tag matches `version.properties` and stops if it does not. It then runs the unit tests, builds a signed APK named after the tag (for example `AlmazCalc-v1.0.0.apk`), and publishes it to GitHub Releases with generated release notes. It also refuses to publish if any of the four signing secrets is missing, so every attached APK is installable.
+The `Release` workflow first checks that the tag matches `version.properties` and stops if it does not. It then runs the unit tests, builds a signed APK named after the tag (for example `AlmazCalc-v1.0.6.apk`), and publishes it to GitHub Releases with generated release notes. It also refuses to publish if any of the four signing secrets is missing, so every attached APK is installable.
 
-Ordinary pushes and pull requests only run the `Test & Build APK` workflow, which produces downloadable build artifacts without publishing.
+The `Test & Build APK` workflow runs on pushes to `main` and on pull requests targeting `main`. Pushes to other branches do not run it, so open a pull request to get CI results. It produces downloadable build artifacts without publishing.
 
 ## Contributing
 
@@ -98,10 +98,12 @@ Bug reports, feature ideas, and pull requests are welcome. See [CONTRIBUTING.md]
 
 ## Project layout
 
-- `app/src/main/java/com/moalmaz/almazcalc/engine/` — math engine (`MathEngine`, `AdvancedModesEngine`, `NumberInputParser`)
-- `app/src/main/java/com/moalmaz/almazcalc/viewmodel/` — calculator state and evaluation
+- `app/src/main/java/com/moalmaz/almazcalc/engine/` — math engine: `MathEngine` (public API), `MathParser` (expression parser), `MathCalculus` (integrals, derivatives, sums, equations), `MathFormat` (display and LaTeX), `MathNumberTheory`, `ExpressionEditor`, `AdvancedModesEngine`, `NumberInputParser`
+- `app/src/main/java/com/moalmaz/almazcalc/viewmodel/` — calculator state and evaluation, cursor and text editing (`CalculatorTextEditing`), display reformatting (`DisplayReformatter`)
+- `app/src/main/java/com/moalmaz/almazcalc/data/` — settings and history storage (`CalculatorStorage`), localized strings (`AppStrings`), engine error translations (`EngineErrorText`), unit and constant data
 - `app/src/main/java/com/moalmaz/almazcalc/ui/` — Compose screens, keypad, display, skins
-- `app/src/test/java/com/moalmaz/almazcalc/` — engine unit tests
+- `app/src/test/java/com/moalmaz/almazcalc/` — unit tests for the engine, view model, display reformatting, storage and strings
+- `app/src/test/java/com/moalmaz/almazcalc/ui/` — Compose UI tests (run with Robolectric in CI)
 - `.github/workflows/build-apk.yml` — CI: tests, debug and release builds, artifacts
 - `.github/workflows/release.yml` — tag-triggered signed release published to GitHub Releases
 
