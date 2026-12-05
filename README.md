@@ -84,8 +84,8 @@ For CI, add these repository secrets instead of files:
 Once the secrets above are set, bump `versionName` in `version.properties`, commit it, and tag that same version (the tag must be `v` followed by the exact `versionName`):
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.6
+git push origin v1.0.6
 ```
 
 The `Release` workflow first checks that the tag matches `version.properties` and stops if it does not. It then runs the unit tests, builds a signed APK named after the tag (for example `AlmazCalc-v1.0.6.apk`), and publishes it to GitHub Releases with generated release notes. It also refuses to publish if any of the four signing secrets is missing, so every attached APK is installable.
