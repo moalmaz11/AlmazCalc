@@ -1,0 +1,1 @@
+Version 1.0.6: the calculator view model is split into testable parts, toast messages are localized, and the window background follows the saved skin after startup.
