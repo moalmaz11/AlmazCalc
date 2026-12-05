@@ -160,6 +160,7 @@ class CalculatorViewModel(
     }
 
     private fun uiStrings(): AppStrings = stringsFor(_uiState.value.settings.language)
+    fun copiedToast(clean: String): String = "${uiStrings().copied}: $clean"
 
     fun clearToast() {
         _uiState.update { it.copy(statusToast = null) }
