@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewModelScope
 import com.moalmaz.almazcalc.data.AppLanguage
+import com.moalmaz.almazcalc.data.AppStrings
+import com.moalmaz.almazcalc.data.stringsFor
 import com.moalmaz.almazcalc.data.CalculatorStorage
 import com.moalmaz.almazcalc.data.CalculatorStore
 import com.moalmaz.almazcalc.data.HistoryItem
@@ -157,6 +159,8 @@ class CalculatorViewModel(
         }
     }
 
+    private fun uiStrings(): AppStrings = stringsFor(_uiState.value.settings.language)
+
     fun clearToast() {
         _uiState.update { it.copy(statusToast = null) }
     }
@@ -250,7 +254,7 @@ class CalculatorViewModel(
         _uiState.update {
             it.copy(
                 isStoPending = true, isRclPending = false, isShift = false, isAlpha = false,
-                statusToast = "STO → Tap A, B, C, D, E, F, X, Y, or M"
+                statusToast = uiStrings().stoHint
             )
         }
     }
@@ -259,7 +263,7 @@ class CalculatorViewModel(
         _uiState.update {
             it.copy(
                 isRclPending = true, isStoPending = false, isShift = false, isAlpha = false,
-                statusToast = "RCL → Tap A, B, C, D, E, F, X, Y, or M"
+                statusToast = uiStrings().rclHint
             )
         }
     }
@@ -299,7 +303,7 @@ class CalculatorViewModel(
                     )
                 }
             } else {
-                _uiState.update { it.copy(isStoPending = false, statusToast = "Nothing to store") }
+                _uiState.update { it.copy(isStoPending = false, statusToast = uiStrings().nothingToStore) }
             }
             return
         }
@@ -318,7 +322,7 @@ class CalculatorViewModel(
         val state = _uiState.value
         val value = resolveCurrentExpressionValue(state)
         if (value == null) {
-            _uiState.update { it.copy(isShift = false, isAlpha = false, statusToast = "Nothing to store in M") }
+            _uiState.update { it.copy(isShift = false, isAlpha = false, statusToast = uiStrings().nothingToStoreInM) }
             return
         }
         val currentM = state.variables["M"] ?: 0.0
@@ -349,14 +353,14 @@ class CalculatorViewModel(
                     formatMode = DisplayFormatMode.DECIMAL,
                     isShift = false, isAlpha = false,
                     isStoPending = false, isRclPending = false,
-                    statusToast = "All variables cleared"
+                    statusToast = uiStrings().allVariablesCleared
                 )
             } else {
                 shouldRecomputeLive = state.expression.isNotBlank()
                 state.copy(
                     variables = emptyMap(), isShift = false, isAlpha = false,
                     isStoPending = false, isRclPending = false,
-                    statusToast = "All variables cleared"
+                    statusToast = uiStrings().allVariablesCleared
                 )
             }
         }
@@ -545,7 +549,7 @@ class CalculatorViewModel(
                         finalResult = formatted, liveResult = formatted, lastNumericValue = v1,
                         isError = false, justEvaluated = true, isShift = false, isAlpha = false, isHyp = false,
                         formatMode = DisplayFormatMode.DECIMAL, variables = updatedVars, history = newHistory, historyNavIndex = -1,
-                        statusToast = "Stored in X & Y"
+                        statusToast = uiStrings().storedInXY
                     )
                 }
                 return@launch
@@ -649,7 +653,7 @@ class CalculatorViewModel(
             } else {
                 val frac = MathEngine.toExactFraction(value)
                 if (frac != null) state.copy(formatMode = DisplayFormatMode.FRACTION, finalResult = frac, liveResult = frac)
-                else state.copy(statusToast = "Exact fraction not available")
+                else state.copy(statusToast = uiStrings().exactFractionUnavailable)
             }
         }
     }
@@ -687,7 +691,7 @@ class CalculatorViewModel(
                 val factored = MathEngine.primeFactorize(value)
                 state.copy(formatMode = DisplayFormatMode.PRIME_FACTOR, finalResult = factored, liveResult = factored, isShift = false)
             } else {
-                state.copy(isShift = false, statusToast = "FACT requires integer ≥ 2")
+                state.copy(isShift = false, statusToast = uiStrings().factRequiresInteger)
             }
         }
     }
